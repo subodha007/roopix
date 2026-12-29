@@ -1,4 +1,4 @@
-from django.db.models import ObjectDoesNotExist
+from django.core.exceptions import ObjectDoesNotExist
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render,redirect
 
@@ -13,6 +13,9 @@ def _cart_id(request):
     return cart
 
 def add_cart(request,product_id):
+    color = request.get['color']
+    size = request.get['size']
+    
     product=Product.objects.get(id=product_id) #get the product
     try:
         cart = Cart.objects.get(cart_id=_cart_id(request)) # get the cart using the cart id present in the session
@@ -54,6 +57,8 @@ def remove_cart_item(request,product_id):
 
 def cart(request,total=0,quantity=0,cart_items=None):
     try: 
+        tax=0
+        grand_total=0
         cart=Cart.objects.get(cart_id=_cart_id(request))
         cart_items = CartItem.objects.filter(cart=cart,is_active=True)
         for cart_item in cart_items:
